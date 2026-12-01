@@ -15,11 +15,11 @@ jobs:
     continue-on-error: true
     defaults:
       run:
-        shell: bash -l {0}
+        shell: bash -el {0}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.12"]
+        python-version: ["3.13"]
     outputs:
       testresults: ${{ steps.tests.outcome }}
 
@@ -36,9 +36,9 @@ jobs:
           create-args: >-
             python=${{ matrix.python-version }}
 
-      - name: conda list
+      - name: micromamba list
         run: |
-          conda list
+          micromamba list
 
       - name: Install upstream versions
         run: |
@@ -48,9 +48,9 @@ jobs:
         run: |
           python -m pip install . --no-deps
 
-      - name: conda list
+      - name: micromamba list
         run: |
-          conda list
+          micromamba list
 
       - name: tests
         id: tests

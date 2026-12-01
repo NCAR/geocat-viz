@@ -2,7 +2,7 @@
 # adapted from https://github.com/pydata/xarray/blob/main/ci/install-upstream-wheels.sh
 
 # forcibly remove packages to avoid artifacts
-conda remove -y --force \
+micromamba remove -y --force \
     metpy \
     numpy \
     pandas \
@@ -11,8 +11,8 @@ conda remove -y --force \
     matplotlib-base \
     cartopy
 
-# conda list
-conda list
+# micromamba list
+micromamba list
 
 # if available install from nightly wheels
 python -m pip install \

@@ -24,6 +24,7 @@ Internal Changes
 * Group Dependabot updates by `Katelyn FitzGerald`_ in (:pr:`323`)
 * Automatic issue generation for CI Upstream failure by `Katelyn FitzGerald`_ in (:pr:`348`, :pr:`351`)
 * Address docs warnings and adjust CI Upstream runs by `Katelyn FitzGerald`_ in (:pr:`366`, :pr:`367`)
+* Use micromamba directly as opposed to the deprecated conda alias and bump CI Upstream to Python 3.13 by `Katelyn FitzGerald`_ in (:pr:`382`)
 
 v2025.07.0 (July 16, 2025)
 --------------------------
