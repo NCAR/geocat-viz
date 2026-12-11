@@ -816,7 +816,9 @@ def set_map_boundary(
         except when the region crosses the antimeridian. Both entries must
         be between [-180 , 180]. If lon_range is from -180 to 180, then a
         full circle centered on the pole with a radius from the pole to the
-        lowest latitude given by lat_range will be set as the boundary.
+        outer latitude given by lat_range (the lowest latitude for North Polar
+        projections, or the highest latitude for South Polar projections) will
+        be set as the boundary.
 
     lat_range : tuple, list
         The two-tuple containing the start and end of the desired range of
@@ -916,7 +918,14 @@ def set_map_boundary(
     elif (lon_range[0] == 180 or lon_range[0] == -180) and (
         lon_range[1] == 180 or lon_range[1] == -180
     ):
-        vertices = [(lon, lat_range[0]) for lon in range(0, 360 + 1, res)]
+        projection = getattr(ax, "projection", None)
+        proj4_params = getattr(projection, "proj4_params", {})
+        is_south_polar = (
+            isinstance(projection, ccrs.SouthPolarStereo)
+            or proj4_params.get("lat_0") == -90
+        )
+        bound_lat = lat_range[1] if is_south_polar else lat_range[0]
+        vertices = [(lon, bound_lat) for lon in range(0, 360 + 1, res)]
         path = mpath.Path(vertices)
     else:
         vertices = (
