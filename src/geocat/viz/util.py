@@ -425,6 +425,11 @@ def add_major_minor_ticks(
         linear. This avoids having the plot go to infinity around zero.
         Defaults to 2.
 
+    Notes
+    -----
+    The x and y axes are made visible on Cartopy PlateCarree and Mercator
+    maps. Major tick positions and map extent are preserved.
+
     Examples
     --------
     See this example notebook: :doc:`../../examples/add_major_minor_ticks`.
@@ -437,6 +442,14 @@ def add_major_minor_ticks(
 
     - `NCL_scatter_1.py <https://geocat-examples.readthedocs.io/en/latest/gallery/Scatter/NCL_scatter_1.html?highlight=add_major_minor_ticks>`_
     """
+
+    # Cartopy hides the x and y axes until ticks are set explicitly. Show
+    # the existing ticks on supported projections without changing the limits.
+    if isinstance(ax, cartopy.mpl.geoaxes.GeoAxes) and isinstance(
+        ax.projection, (ccrs.PlateCarree, ccrs.Mercator)
+    ):
+        ax.xaxis.set_visible(True)
+        ax.yaxis.set_visible(True)
 
     ax.tick_params(labelsize=labelsize)
     ax.minorticks_on()
