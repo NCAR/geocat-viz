@@ -317,6 +317,78 @@ def test_set_map_boundary():
     return fig
 
 
+@pytest.mark.parametrize(
+    "projection",
+    [
+        ccrs.SouthPolarStereo(),
+        ccrs.Stereographic(central_latitude=-90),
+    ],
+)
+def test_set_map_boundary_south_polar(projection):
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+    fig = mpl.figure.Figure(figsize=(8, 8))
+    FigureCanvasAgg(fig)
+    ax = fig.add_subplot(projection=projection)
+    set_map_boundary(ax, [-180, 180], [-90, -40], north_pad=1)
+    fig.canvas.draw()
+
+    verts = ax.spines['geo'].get_path().vertices
+    expected_radius = np.hypot(*projection.transform_point(0, -40, ccrs.PlateCarree()))
+    radii = np.hypot(verts[:, 0], verts[:, 1])
+
+    assert len(verts) > 0
+    assert expected_radius > 0
+    assert np.allclose(radii, expected_radius, rtol=1e-2)
+
+    x0, x1, y0, y1 = ax.get_extent()
+    assert x0 <= -expected_radius
+    assert x1 >= expected_radius
+    assert y0 <= -expected_radius
+    assert y1 >= expected_radius
+
+
+def test_set_map_boundary_south_polar_no_pad():
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+    fig = mpl.figure.Figure(figsize=(8, 8))
+    FigureCanvasAgg(fig)
+    proj = ccrs.SouthPolarStereo()
+    ax = fig.add_subplot(projection=proj)
+    set_map_boundary(ax, [-180, 180], [-90, -40])
+    fig.canvas.draw()
+
+    verts = ax.spines['geo'].get_path().vertices
+    expected_radius = np.hypot(*proj.transform_point(0, -40, ccrs.PlateCarree()))
+
+    assert len(verts) > 0
+    assert np.isclose(
+        verts[:, 0].max() - verts[:, 0].min(), 2 * expected_radius, rtol=2e-2
+    )
+    assert np.isclose(
+        verts[:, 1].max() - verts[:, 1].min(), 2 * expected_radius, rtol=2e-2
+    )
+
+
+def test_set_map_boundary_north_polar_circle():
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+    fig = mpl.figure.Figure(figsize=(8, 8))
+    FigureCanvasAgg(fig)
+    proj = ccrs.NorthPolarStereo()
+    ax = fig.add_subplot(projection=proj)
+    set_map_boundary(ax, [-180, 180], [40, 90], south_pad=1)
+    fig.canvas.draw()
+
+    verts = ax.spines['geo'].get_path().vertices
+    expected_radius = np.hypot(*proj.transform_point(0, 40, ccrs.PlateCarree()))
+    radii = np.hypot(verts[:, 0], verts[:, 1])
+
+    assert len(verts) > 0
+    assert expected_radius > 0
+    assert np.allclose(radii, expected_radius, rtol=1e-2)
+
+
 def test_find_local_extrema():
     data = [
         [1, 4, 5, 6, 8.2],
