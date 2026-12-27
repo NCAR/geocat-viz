@@ -16,6 +16,7 @@ Testing
 
 Documentation
 ^^^^^^^^^^^^^
+* Document the coordinate grid expected by ``set_vector_density`` by `Hassan Raza`_ in (:pr:`385`)
 * Fix color specification in `plot_contour_labels.ipynb` and Intersphinx configuration by `Katelyn FitzGerald`_ in (:pr:`321`)
 * Update logos and color schemes by `Anissa Zacharias`_ in (:pr:`335`)
 
@@ -227,3 +228,4 @@ Documentation
 .. _`Orhan Eroglu`: https://github.com/erogluorhan
 .. _`Anissa Zacharias`: https://github.com/anissa111
 .. _`Cora Schneck`: https://github.com/cyschneck
+.. _`Hassan Raza`: https://github.com/HRtech-lab

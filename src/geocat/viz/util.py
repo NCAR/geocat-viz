@@ -1511,19 +1511,38 @@ def set_vector_density(data: xr.DataArray, minDistance: int = 0) -> xr.DataArray
 
     Parameters
     ----------
-    data : :class:`xarray.DataArray`
-        Data array that contains the vector plot latitude/longitude data.
+    data : xarray.DataArray or xarray.Dataset
+        Gridded data with dimensions named ``lat`` and ``lon``. Each dimension
+        needs a one-dimensional coordinate in degrees with at least two
+        values. Use a regularly spaced grid with both coordinates increasing.
+        Pass both components in one dataset to keep them on the same grid.
 
     minDistance : int
-        Value in degrees that determines the distance between the vectors.
+        Positive target spacing in degrees. The available span along each
+        coordinate must be at least this large.
 
     Returns
     -------
-    ds : :class:`xarray.DataArray`
-        Sliced version of the input data array.
+    ds : xarray.DataArray or xarray.Dataset
+        Input sliced along ``lat`` and ``lon``, with its original type and
+        coordinates retained.
 
     Examples
     --------
+    Thin two vector components together before passing them to a quiver plot:
+
+    >>> import numpy as np
+    >>> import xarray as xr
+    >>> from geocat.viz import set_vector_density
+    >>> winds = xr.Dataset(
+    ...     {"u": (("lat", "lon"), np.ones((8, 8))),
+    ...      "v": (("lat", "lon"), np.zeros((8, 8)))},
+    ...     coords={"lat": np.arange(8), "lon": np.arange(8)},
+    ... )
+    >>> thinned = set_vector_density(winds, minDistance=2)
+    >>> thinned.lat.values.tolist(), thinned.lon.values.tolist()
+    ([0, 3, 6], [0, 3, 6])
+
     All usage examples are within the GeoCAT-Examples Gallery. To see more usage cases, search the function on the `website <https://geocat-examples.readthedocs.io/en/latest/index.html>`_.
 
     - `NCL_vector_3.py <https://geocat-examples.readthedocs.io/en/latest/gallery/Vectors/NCL_vector_3.html?highlight=set_vector_density>`_
